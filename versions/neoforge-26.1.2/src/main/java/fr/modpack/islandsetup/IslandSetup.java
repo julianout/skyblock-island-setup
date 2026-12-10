@@ -31,6 +31,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.slf4j.Logger;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,16 +44,20 @@ public final class IslandSetup {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final String CREATE = "skyblock create";
     private static final ModConfigSpec CONFIG;
-    private static final ModConfigSpec.ConfigValue<List<? extends String>> STARTER_BIOMES;
+    private static final ModConfigSpec.ConfigValue<List<String>> STARTER_BIOMES;
+    private static final ModConfigSpec.ConfigValue<List<String>> ADMIN_BIOMES;
+    private static final ModConfigSpec.ConfigValue<List<String>> BIOME_APPEARANCE;
 
     static {
         var builder = new ModConfigSpec.Builder();
-        STARTER_BIOMES = builder.comment("Biome IDs offered during island creation. Natural is always available.")
-                .defineListAllowEmpty("starterBiomes", List.of("minecraft:plains", "minecraft:forest",
-                                "minecraft:cherry_grove", "minecraft:meadow", "minecraft:desert",
-                                "minecraft:snowy_plains", "minecraft:swamp", "minecraft:jungle"),
-                        () -> "minecraft:plains",
-                        entry -> entry instanceof String id && !id.isBlank() && Identifier.tryParse(id) != null);
+        STARTER_BIOMES = builder.comment("Biome IDs offered during island creation, in display order. Natural is always available.")
+                .define("starterBiomes", List.of("minecraft:plains", "minecraft:forest",
+                        "minecraft:cherry_grove", "minecraft:meadow", "minecraft:desert",
+                        "minecraft:snowy_plains", "minecraft:swamp", "minecraft:jungle"), BiomeSettings::isStringList);
+        ADMIN_BIOMES = builder.comment(BiomeSettings.ADMIN_HELP)
+                .define("adminBiomes", List.of(), BiomeSettings::isStringList);
+        BIOME_APPEARANCE = builder.comment(BiomeSettings.APPEARANCE_HELP)
+                .define("biomeAppearance", List.of(), BiomeSettings::isStringList);
         CONFIG = builder.build();
     }
 
@@ -199,8 +204,19 @@ public final class IslandSetup {
 
     private static List<Identifier> availableBiomes(CommandSourceStack source) {
         var registry = source.registryAccess().lookupOrThrow(Registries.BIOME);
-        return STARTER_BIOMES.get().stream().map(Identifier::parse).distinct()
-                .filter(registry::containsKey).toList();
+        return BiomeSettings.starterBiomes(STARTER_BIOMES.get(), Identifier::tryParse, registry::containsKey);
+    }
+
+    static List<Identifier> adminBiomes(Collection<Identifier> registered) {
+        return BiomeSettings.adminBiomes(registered, ADMIN_BIOMES.get());
+    }
+
+    static boolean isAdminBiome(Identifier id) {
+        return BiomeSettings.isAdminBiome(id.toString(), ADMIN_BIOMES.get());
+    }
+
+    static Map<String, BiomeSettings.Appearance> biomeAppearance() {
+        return BiomeSettings.appearances(BIOME_APPEARANCE.get());
     }
 
     static Component biomeName(Identifier id) {

@@ -48,11 +48,12 @@ final class CreateIslandScreen extends IslandMenuScreen {
         super(IslandText.translatable(LANG + "title"));
         menu = payload.menu();
         claimUnavailable = payload.claimUnavailable();
-        selected = new BiomeChoice(Optional.empty(), IslandText.translatable(LANG + "natural"), new ItemStack(Items.COMPASS));
+        selected = new BiomeChoice(Optional.empty(), biomeName(BiomeSettings.NATURAL, IslandText.translatable(LANG + "natural")),
+                biomeIcon(BiomeSettings.NATURAL, Items.COMPASS));
         choices = new ArrayList<>();
         choices.add(selected);
         for (ResourceLocation id : payload.biomes()) {
-            choices.add(new BiomeChoice(Optional.of(id), IslandSetup.biomeName(id), biomeIcon(id)));
+            choices.add(new BiomeChoice(Optional.of(id), biomeName(id.toString(), IslandSetup.biomeName(id)), biomeIcon(id)));
         }
     }
 
@@ -142,7 +143,9 @@ final class CreateIslandScreen extends IslandMenuScreen {
             return;
         }
         if (claimY - previewBottom >= 28) {
-            var detail = IslandText.translatable(LANG + (selected.biome().isEmpty() ? "natural_detail" : "biome_detail"));
+            String key = selected.biome().map(Object::toString).orElse(BiomeSettings.NATURAL);
+            var detail = biomeDescription(key,
+                    IslandText.translatable(LANG + (selected.biome().isEmpty() ? "natural_detail" : "biome_detail")));
             drawWrapped(graphics, detail, formX, previewBottom + 7, formWidth, PANEL_DETAILS);
         }
     }

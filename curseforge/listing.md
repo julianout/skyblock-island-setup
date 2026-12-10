@@ -14,7 +14,7 @@ Choose a starter biome and island name, auto-claim with FTB, and edit existing i
 | Additional categories | Utility & QoL, Server Utility |
 | License | All Rights Reserved |
 | Distribution | CurseForge (third-party API distribution disabled) |
-| File display name | Skyblock Island Setup 0.5.0 with the loader and game version |
+| File display name | Skyblock Island Setup 0.6.0 with the loader and game version |
 | Release type | Release for NeoForge 1.21.1 and Beta for the new ports |
 | Mod loaders | Forge and NeoForge |
 | Environment | Client and Server |
@@ -59,10 +59,19 @@ For Forge 1.17.1, install Skyblock Builder from the link in the table and use Li
 
 On older editions of Skyblock Builder, enable the option allowing players to create their own team if it is disabled by default.
 
-Pack authors can customize the starter options using `starterBiomes` in the add-on’s server configuration. Build instructions for every target are available in the [GitHub repository](https://github.com/julianout/skyblock-island-setup).
+### Customize biomes and icons
+
+Edit `skyblock_island_setup-server.toml` on the server or in your singleplayer world. The configuration is shared with clients when they connect.
+
+- `starterBiomes` sets the creation menu order. Use the registry ID of a vanilla, modded, or datapack biome available in the world.
+- `adminBiomes` restricts the admin editor when populated. An empty list offers every registered biome.
+- `biomeAppearance` sets item icons, names, and descriptions in both screens. Use `biome ID | item ID | name | description`. You can use items from installed mods, set a row for `natural`, leave fields blank to use their defaults, or use `@translation.key` for translated labels and descriptions.
+
+Build instructions and a complete configuration example are available in the [GitHub repository](https://github.com/julianout/skyblock-island-setup).
 
 ## Changelog
 
-- Ported the setup and admin screens to Forge and NeoForge builds of Skyblock Builder from Minecraft 1.16.4 through 26.1.2.
-- Added separate JARs for each supported game and loader combination and one Gradle command to build all of them.
-- Preserved the English and French interfaces and the 9 × 9 starter area on the older versions.
+- Customize the biome icons, names, and descriptions in the island setup and admin screens. Icons accept registry IDs from vanilla and installed mods.
+- Set separate creation and admin biome lists. Existing starter biome configuration still works.
+- Configure the Natural option and use resource-pack translations for custom text.
+- Available on all 12 supported Forge and NeoForge targets.

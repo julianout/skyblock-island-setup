@@ -7,6 +7,7 @@ import net.minecraft.client.gui.widget.list.ExtendedList;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.text.IFormattableTextComponent;
 import net.minecraft.util.text.ITextComponent;
 
 import java.util.Comparator;
@@ -45,7 +46,7 @@ final class AdminBiomeScreen extends IslandMenuScreen {
         menu = payload.menu();
         islands = payload.islands().stream().map(entry -> new Choice<>(entry.id(), IslandText.literal(entry.name()),
                 String.join(", ", entry.members()), new ItemStack(Items.GRASS_BLOCK))).collect(Collectors.toList());
-        biomes = payload.biomes().stream().map(id -> new Choice<>(id, IslandSetup.biomeName(id), id.toString(), biomeIcon(id)))
+        biomes = payload.biomes().stream().map(id -> new Choice<>(id, biomeName(id.toString(), IslandSetup.biomeName(id)), id.toString(), biomeIcon(id)))
                 .sorted(Comparator.comparing(choice -> choice.name().getString(), String.CASE_INSENSITIVE_ORDER)).collect(Collectors.toList());
     }
 
@@ -106,6 +107,17 @@ final class AdminBiomeScreen extends IslandMenuScreen {
 
     private void filterBiomes() {
         biomeList.setChoices(filter(biomes, biomeQuery), biome);
+    }
+
+    private ITextComponent choiceTooltip(Choice<?> choice) {
+        IFormattableTextComponent tooltip = choice.name().copy().append("\n").append(choice.detail());
+        if (choice.value() instanceof ResourceLocation) {
+            ITextComponent description = biomeDescription(choice.value().toString(), IslandText.literal(""));
+            if (!description.getString().isEmpty()) {
+                tooltip.append("\n").append(description);
+            }
+        }
+        return tooltip;
     }
 
     private static <T> List<Choice<T>> filter(List<Choice<T>> choices, String query) {
@@ -278,7 +290,7 @@ final class AdminBiomeScreen extends IslandMenuScreen {
             drawLabel(graphics, choice.name(), left + 23, top + 3, width - 25, 0xfff0f0f0, false);
             drawLabel(graphics, IslandText.literal(choice.detail()), left + 23, top + 14, width - 25, 0xffbbbbbb, false);
             if (hovered) {
-                queueTooltip(choice.name().copy().append("\n").append(choice.detail()));
+                queueTooltip(choiceTooltip(choice));
             }
         }
     }

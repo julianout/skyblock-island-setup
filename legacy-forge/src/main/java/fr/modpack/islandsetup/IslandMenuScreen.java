@@ -2,6 +2,7 @@ package fr.modpack.islandsetup;
 
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.client.gui.widget.list.ExtendedList;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -31,6 +32,8 @@ abstract class IslandMenuScreen extends Screen {
         BIOME_ICONS.put("swamp", Items.LILY_PAD);
         BIOME_ICONS.put("jungle", Items.JUNGLE_SAPLING);
     }
+
+    private final Map<String, BiomeSettings.Appearance> appearances = IslandSetup.biomeAppearance();
 
     protected int panelX;
     protected int panelY;
@@ -93,9 +96,38 @@ abstract class IslandMenuScreen extends Screen {
         }
     }
 
-    protected static ItemStack biomeIcon(ResourceLocation id) {
-        Item icon = id.getNamespace().equals("minecraft") ? BIOME_ICONS.getOrDefault(id.getPath(), Items.MAP) : Items.MAP;
-        return new ItemStack(icon);
+    protected ItemStack biomeIcon(ResourceLocation id) {
+        Item fallback = id.getNamespace().equals("minecraft") ? BIOME_ICONS.getOrDefault(id.getPath(), Items.MAP) : Items.MAP;
+        return biomeIcon(id.toString(), fallback);
+    }
+
+    protected ItemStack biomeIcon(String biome, Item fallback) {
+        BiomeSettings.Appearance appearance = appearances.get(biome);
+        if (appearance == null || appearance.itemId.isEmpty()) {
+            return new ItemStack(fallback);
+        }
+        String itemId = appearance.itemId;
+        Item icon = ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId));
+        return new ItemStack(icon == null || icon == Items.AIR ? fallback : icon);
+    }
+
+    protected ITextComponent biomeName(String biome, ITextComponent fallback) {
+        BiomeSettings.Appearance appearance = appearances.get(biome);
+        return appearance == null ? fallback : configuredText(appearance.name, fallback);
+    }
+
+    protected ITextComponent biomeDescription(String biome, ITextComponent fallback) {
+        BiomeSettings.Appearance appearance = appearances.get(biome);
+        return appearance == null ? fallback : configuredText(appearance.description, fallback);
+    }
+
+    private static ITextComponent configuredText(String text, ITextComponent fallback) {
+        if (text.isEmpty()) {
+            return fallback;
+        }
+        return text.length() > 1 && text.startsWith("@")
+                ? IslandText.translatable(text.substring(1))
+                : IslandText.literal(text);
     }
 
     @Override

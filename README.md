@@ -29,11 +29,29 @@ Le biome choisi s’applique sur toute la hauteur des 81 chunks autour du chunk 
 
 Le menu de création respecte les permissions de Skyblock Builder. Pour les anciennes éditions où `createOwnTeam` est désactivé par défaut, active cette option dans la configuration de Skyblock Builder si les joueurs doivent créer leurs îles.
 
-La liste `starterBiomes` dans `skyblock_island_setup-server.toml` permet de choisir les biomes proposés. Sur Forge 1.20.1, le fichier se trouve dans le dossier `serverconfig` du monde. Tu peux y mettre des identifiants de biomes ajoutés par d’autres mods, si le monde les charge.
+## Personnaliser les biomes et les icônes
+
+Lance un monde une fois pour générer `skyblock_island_setup-server.toml`. Sur Forge, le fichier est dans le dossier `serverconfig` du monde. Sur NeoForge récent, il peut se trouver dans `config`. Modifie le fichier côté serveur en multijoueur, puis redémarre le monde ou le serveur. Le loader transmet la configuration aux clients à la connexion.
+
+```toml
+starterBiomes = ["minecraft:plains", "minecraft:badlands", "monmod:ma_foret"]
+adminBiomes = []
+biomeAppearance = [
+    "natural | minecraft:compass | Terrain naturel | Garde le biome d’origine de l’île.",
+    "minecraft:badlands | minecraft:red_sand | Terres rouges | Un plateau sec aux tons rouges.",
+    "monmod:ma_foret | monmod:ma_pousse | Forêt enchantée | Une forêt avec les arbres de ton mod."
+]
+```
+
+- `starterBiomes` fixe les biomes du menu de création dans l’ordre indiqué. Avec `[]`, seul **Naturel** est proposé.
+- `adminBiomes` limite les choix du menu admin si tu renseignes des biomes. La valeur `[]` propose tous les biomes enregistrés dans le monde.
+- `biomeAppearance` personnalise l’icône, le nom et la description dans les deux menus. Tu peux utiliser l’identifiant d’un objet vanilla ou moddé. Un champ vide conserve la valeur par défaut. Pour un texte traduit par ton pack de ressources, utilise `@ma_cle.de.traduction` comme nom ou description.
+
+Remplace les exemples `monmod:…` par les identifiants du pack. Les biomes absents du registre sont ignorés. Une icône introuvable utilise l’icône par défaut du biome. Les anciennes listes `starterBiomes` restent compatibles.
 
 ## Modifier le biome d’une île existante
 
-En jeu, `/skyblock admin biome` ouvre le menu pour les opérateurs de niveau 2 ou supérieur. Recherche l’île par son nom ou par un joueur de son équipe, sélectionne un biome du registre du monde et clique sur **Appliquer le biome**.
+En jeu, `/skyblock admin biome` ouvre le menu pour les opérateurs de niveau 2 ou supérieur. Recherche l’île par son nom ou par un joueur de son équipe, sélectionne un biome autorisé par `adminBiomes` et clique sur **Appliquer le biome**.
 
 Le changement touche les 81 chunks autour du chunk d’origine de l’île, à toute hauteur. Il s’applique aussi aux îles dont les joueurs sont hors ligne. Le serveur confirme l’application dans le chat.
 

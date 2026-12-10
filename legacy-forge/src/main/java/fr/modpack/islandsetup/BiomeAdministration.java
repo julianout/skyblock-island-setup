@@ -50,7 +50,7 @@ final class BiomeAdministration {
                 .map(team -> new AdminBiomePayloads.Island(IslandIdentity.id(team), team.getName(), team.getPlayers().stream()
                         .map(id -> playerName(source.getServer(), id)).sorted(String.CASE_INSENSITIVE_ORDER).collect(Collectors.toList())))
                 .collect(Collectors.toList());
-        List<ResourceLocation> biomes = source.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).keySet().stream().sorted().collect(Collectors.toList());
+        List<ResourceLocation> biomes = IslandSetup.adminBiomes(source.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).keySet());
         UUID menu = UUID.randomUUID();
         openMenus.put(player.getUUID(), menu);
         IslandNetwork.sendToPlayer(player, new AdminBiomePayloads.Open(menu, islands, biomes));
@@ -86,7 +86,8 @@ final class BiomeAdministration {
         if (area == null || !area.canModify(islands, team)) {
             return IslandText.translatable(LANG + "unsafe_area");
         }
-        if (!source.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).containsKey(payload.biome())) {
+        if (!source.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).containsKey(payload.biome())
+                || !IslandSetup.isAdminBiome(payload.biome())) {
             return IslandText.translatable("gui.skyblock_island_setup.unavailable_biome");
         }
         if (!placement.enqueueAdmin(admin, team, payload.biome())) {

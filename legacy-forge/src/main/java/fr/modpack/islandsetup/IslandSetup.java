@@ -27,12 +27,13 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Mod(IslandSetup.ID)
 public final class IslandSetup {
@@ -41,15 +42,20 @@ public final class IslandSetup {
     static final Logger LOGGER = LogManager.getLogger(IslandSetup.class);
     private static final String CREATE = "skyblock create";
     private static final ForgeConfigSpec CONFIG;
-    private static final ForgeConfigSpec.ConfigValue<List<? extends String>> STARTER_BIOMES;
+    private static final ForgeConfigSpec.ConfigValue<List<String>> STARTER_BIOMES;
+    private static final ForgeConfigSpec.ConfigValue<List<String>> ADMIN_BIOMES;
+    private static final ForgeConfigSpec.ConfigValue<List<String>> BIOME_APPEARANCE;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
-        STARTER_BIOMES = builder.comment("Biome IDs offered during island creation. Natural is always available.")
-                .defineList("starterBiomes", () -> Arrays.asList("minecraft:plains", "minecraft:forest",
-                                "minecraft:mountains", "minecraft:flower_forest", "minecraft:desert",
-                                "minecraft:snowy_tundra", "minecraft:swamp", "minecraft:jungle"),
-                        entry -> entry instanceof String && !((String) entry).trim().isEmpty() && ResourceLocation.tryParse((String) entry) != null);
+        STARTER_BIOMES = builder.comment("Biome IDs offered during island creation, in display order. Natural is always available.")
+                .define("starterBiomes", Arrays.asList("minecraft:plains", "minecraft:forest",
+                        "minecraft:mountains", "minecraft:flower_forest", "minecraft:desert",
+                        "minecraft:snowy_tundra", "minecraft:swamp", "minecraft:jungle"), BiomeSettings::isStringList);
+        ADMIN_BIOMES = builder.comment(BiomeSettings.ADMIN_HELP)
+                .define("adminBiomes", Collections.emptyList(), BiomeSettings::isStringList);
+        BIOME_APPEARANCE = builder.comment(BiomeSettings.APPEARANCE_HELP)
+                .define("biomeAppearance", Collections.emptyList(), BiomeSettings::isStringList);
         CONFIG = builder.build();
     }
 
@@ -185,8 +191,19 @@ public final class IslandSetup {
 
     private static List<ResourceLocation> availableBiomes(CommandSource source) {
         Registry<Biome> registry = source.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
-        return STARTER_BIOMES.get().stream().map(ResourceLocation::tryParse).distinct()
-                .filter(registry::containsKey).collect(Collectors.toList());
+        return BiomeSettings.starterBiomes(STARTER_BIOMES.get(), ResourceLocation::tryParse, registry::containsKey);
+    }
+
+    static List<ResourceLocation> adminBiomes(Collection<ResourceLocation> registered) {
+        return BiomeSettings.adminBiomes(registered, ADMIN_BIOMES.get());
+    }
+
+    static boolean isAdminBiome(ResourceLocation id) {
+        return BiomeSettings.isAdminBiome(id.toString(), ADMIN_BIOMES.get());
+    }
+
+    static Map<String, BiomeSettings.Appearance> biomeAppearance() {
+        return BiomeSettings.appearances(BIOME_APPEARANCE.get());
     }
 
     static ITextComponent biomeName(ResourceLocation id) {
