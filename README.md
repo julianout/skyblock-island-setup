@@ -1,16 +1,35 @@
 # Skyblock Island Setup
 
-Addon pour Minecraft 1.21.1, NeoForge 21.1.268 et Skyblock Builder 21.1.39. Dépose le JAR dans le dossier `mods` du client et, en multijoueur, dans celui du serveur. Skyblock Builder et LibX restent nécessaires.
+Addon pour Skyblock Builder. Choisis le JAR qui correspond à la version et au loader de ton jeu, puis dépose-le dans le dossier `mods` du client et, en multijoueur, dans celui du serveur. Installe aussi la version indiquée de Skyblock Builder et la version de LibX adaptée à ton jeu.
+
+| Minecraft | Loader | Java | Skyblock Builder | Claim FTB |
+| --- | --- | --- | --- | --- |
+| 1.16.4 | Forge 35 | 8 | 1.16.4-1.6.15 | — |
+| 1.16.5 | Forge 36.2 | 8 | 1.16.4-1.6.15 | Oui |
+| 1.17.1 | Forge 37 | 16 | [1.17.1-2.0.34](https://modrinth.com/mod/skyblock-builder/version/7Uc1DFMl) | — |
+| 1.18.1 | Forge 39 | 17 | 1.18.1-3.2.9 | Oui |
+| 1.18.2 | Forge 40 | 17 | 1.18.2-3.3.33 | Oui |
+| 1.19 | Forge 41 | 17 | 1.19-4.0.19 | Oui |
+| 1.19.1 | Forge 42 | 17 | 1.19.1-4.1.2 | — |
+| 1.19.2 | Forge 43 | 17 | 1.19.2-4.2.24 | Oui |
+| 1.20.1 | Forge 47 | 17 | 1.20.1-5.1.34 | Oui |
+| 1.20.1 | NeoForge 47.1 | 17 | 1.20.1-5.1.26 | Oui |
+| 1.21.1 | NeoForge 21.1 | 21 | 1.21.1-21.1.39 | Oui |
+| 26.1.2 | NeoForge 26.1.2 | 25 | 26.1.2-26.1.5 | Oui |
+
+Sur 1.16.4, Forge 35 fonctionne avec Java 8u312. Pour 1.17.1, installe manuellement la version de Skyblock Builder liée dans le tableau et LibX 1.17.1-2.1.25. Sur NeoForge 1.20.1, utilise FTB Library 2001.2.11 si tu actives le claim.
 
 1. Tape `/skyblock create` pour ouvrir l’écran de création.
 2. Sélectionne un biome ou **Naturel** pour garder les biomes générés par Skyblock Builder.
 3. Renseigne un nom, utilise le dé pour obtenir une proposition modifiable ou laisse le champ vide pour en générer un.
-4. Si FTB Teams et FTB Chunks sont installés, tu peux cocher **Claim FTB (81 chunks)**. L’addon crée une équipe FTB au nom exact de l’île et lui attribue la zone de départ selon les permissions et le quota FTB. Si tu fais déjà partie d’une équipe FTB, la case est désactivée.
+4. Sur les versions compatibles avec le claim, installe FTB Teams et FTB Chunks pour cocher **Claim FTB (81 chunks)**. L’addon crée une équipe FTB au nom exact de l’île et lui attribue la zone de départ selon les permissions et le quota FTB. Si tu fais déjà partie d’une équipe FTB, la case est désactivée.
 5. Clique sur **Créer l’île**.
 
 Le biome choisi s’applique sur toute la hauteur des 81 chunks autour du chunk d’origine de l’île. Un message confirme la fin de la préparation. Les parcelles trop rapprochées pour accueillir la zone conservent leur biome naturel. La commande directe `/skyblock create <nom>` reste disponible pour la création classique.
 
-Sur NeoForge 21.1.268, la liste `starterBiomes` dans `config/skyblock_island_setup-server.toml` permet de choisir les biomes proposés. Tu peux y mettre des identifiants de biomes ajoutés par d’autres mods, si le monde les charge.
+Le menu de création respecte les permissions de Skyblock Builder. Pour les anciennes éditions où `createOwnTeam` est désactivé par défaut, active cette option dans la configuration de Skyblock Builder si les joueurs doivent créer leurs îles.
+
+La liste `starterBiomes` dans `skyblock_island_setup-server.toml` permet de choisir les biomes proposés. Sur Forge 1.20.1, le fichier se trouve dans le dossier `serverconfig` du monde. Tu peux y mettre des identifiants de biomes ajoutés par d’autres mods, si le monde les charge.
 
 ## Modifier le biome d’une île existante
 
@@ -20,8 +39,10 @@ Le changement touche les 81 chunks autour du chunk d’origine de l’île, à t
 
 ## Compiler
 
-Utilise Java 21 et lance `gradlew.bat build` sur Windows ou `./gradlew build` ailleurs. Le JAR se trouve dans `build/libs`.
+Installe un JDK 21 ou 25 pour lancer le Gradle Wrapper. Depuis la racine du dépôt, lance `gradlew.bat releaseJars` sur Windows ou `./gradlew releaseJars` ailleurs. Gradle résout les JDK nécessaires aux cibles et place les JAR à distribuer dans `build/release`. Le nom de chaque JAR indique sa version de Minecraft et son loader.
 
-Lance `gradlew.bat runClient` pour ouvrir le client de développement avec Skyblock Builder, LibX et Sky GUIs. La propriété `-PdevWorld=Skyblock-Dev` ouvre directement la sauvegarde de test si elle se trouve dans `run/client/saves`.
+Compile une seule cible avec `gradlew.bat :forge-1.20.1:build` en remplaçant `forge-1.20.1` par le nom d’un dossier dans `versions`. Pour Forge 1.16.4 et 1.16.5, utilise `legacy-forge\gradlew.bat -p legacy-forge :forge-1.16.5:build` sous Windows ou `./legacy-forge/gradlew -p legacy-forge :forge-1.16.5:build` ailleurs. Chaque dossier déclare ses dépendances et sa version de Java dans `target.properties`. Les textes et les métadonnées des mods sont communs. Forge et NeoForge 1.20.1 partagent les mêmes sources, tout comme les deux cibles Forge 1.16.x pour la création et les biomes.
 
-Lance `gradlew.bat runClient -PwithFtb` pour tester le claim automatique avec les versions FTB de Spatial Ascension. Cette configuration utilise `run/ftb-client`.
+Si le téléchargement automatique d’un JDK échoue, indique les installations locales avec `-Porg.gradle.java.installations.paths=<chemins-séparés-par-des-virgules>`. La commande `releaseJars` transmet ces chemins au build Forge 1.16.x.
+
+Lance `gradlew.bat :neoforge-1.21.1:runClient` pour ouvrir le client de développement avec Skyblock Builder et LibX. Ajoute `-PwithFtb` pour inclure FTB Teams et FTB Chunks. Chaque cible de développement a son dossier de jeu sous `versions`, sauf NeoForge 1.21.1 qui utilise le dossier `run` à la racine pour conserver les sauvegardes de développement existantes. Sur NeoForge moderne, `-PdevWorld=Skyblock-Dev` ouvre directement une sauvegarde de test existante.

@@ -11,34 +11,34 @@ description = "Adds biome and name selection to Skyblock Builder island creation
 [[dependencies.skyblock_island_setup]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.1]"
+versionRange = "[${minecraft}]"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.skyblock_island_setup]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1.268,21.2)"
+versionRange = "${loaderRange}"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.skyblock_island_setup]]
 modId = "skyblockbuilder"
 type = "required"
-versionRange = "[21.1.39]"
+versionRange = "[${skyblockBuilder}]"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.skyblock_island_setup]]
 modId = "ftbteams"
 type = "optional"
-versionRange = "[2101.1.12,)"
+versionRange = "[${ftbTeams},)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.skyblock_island_setup]]
 modId = "ftbchunks"
 type = "optional"
-versionRange = "[2101.1.24,)"
+versionRange = "[${ftbChunks},)"
 ordering = "AFTER"
 side = "BOTH"

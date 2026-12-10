@@ -1,4 +1,5 @@
 {
+  "gui.skyblock_island_setup.claim_unsupported": "FTB auto-claim is unavailable for this Minecraft version.",
   "gui.skyblock_island_setup.title": "Create an Island",
   "gui.skyblock_island_setup.biome": "Starter Biome",
   "gui.skyblock_island_setup.name": "Island Name",

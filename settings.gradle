@@ -1,1 +1,10 @@
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 rootProject.name = 'skyblock-island-setup'
+
+file('versions').listFiles().findAll { new File(it, 'target.properties').isFile() }.sort().each { directory ->
+    include directory.name
+    project(":${directory.name}").projectDir = directory
+}

@@ -1,0 +1,111 @@
+plugins {
+    id 'base'
+    id 'net.minecraftforge.gradle' version '6.0.54' apply false
+}
+
+def repositoryRoot = rootDir.parentFile
+def releaseVersion = providers.gradleProperty('modVersion').orElse(providers.fileContents(
+        layout.projectDirectory.file('../gradle.properties')).asText.map { text ->
+    def settings = new Properties()
+    settings.load(new StringReader(text))
+    settings.modVersion
+}).get()
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'net.minecraftforge.gradle'
+
+    def target = new Properties()
+    file('target.properties').withInputStream { target.load(it) }
+    def devWithFtb = providers.gradleProperty('withFtb').isPresent()
+    group = 'fr.modpack.islandsetup'
+    version = releaseVersion
+    base.archivesName = "skyblock-island-setup-${target.minecraft}-forge"
+    java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+    sourceSets.main.java.srcDirs rootProject.file('src/main/java'), new File(repositoryRoot, 'src/common/java')
+    sourceSets.main.resources.srcDir new File(repositoryRoot, 'src/main/resources')
+    sourceSets.main.resources.exclude 'META-INF/neoforge.mods.toml'
+
+    minecraft {
+        mappings channel: 'official', version: target.minecraft
+        runs {
+            configureEach {
+                property 'mixin.env.remapRefMap', 'true'
+                property 'mixin.env.refMapRemappingFile', layout.buildDirectory.file('createSrgToMcp/output.srg').get().asFile.path
+            }
+            client {
+                workingDirectory file(devWithFtb ? 'run/ftb-client' : 'run/client')
+                args '--username', 'IslandDev'
+                mods { skyblock_island_setup { source sourceSets.main } }
+            }
+            server {
+                workingDirectory file(devWithFtb ? 'run/ftb-server' : 'run/server')
+                mods { skyblock_island_setup { source sourceSets.main } }
+            }
+        }
+    }
+
+    repositories {
+        mavenCentral()
+        maven {
+            url = 'https://cursemaven.com'
+            content { includeGroup 'curse.maven' }
+        }
+        maven {
+            url = 'https://api.modrinth.com/maven'
+            content { includeModule 'maven.modrinth', 'libx' }
+        }
+    }
+    dependencies {
+        minecraft "net.minecraftforge:forge:${target.loaderVersion}"
+        implementation fg.deobf("curse.maven:skyblock-builder-446691:${target.skyblockBuilderFile}")
+        runtimeOnly fg.deobf("maven.modrinth:libx:${target.libxFile}")
+        if (target.ftbTeams) {
+            ["curse.maven:ftb-teams-forge-404468:${target.ftbTeamsFile}",
+             "curse.maven:ftb-chunks-forge-314906:${target.ftbChunksFile}",
+             "curse.maven:ftb-library-forge-404465:${target.ftbLibraryFile}",
+             "curse.maven:architectury-api-419699:${target.architecturyFile}"].each { dependency ->
+                compileOnly fg.deobf(dependency)
+                if (devWithFtb) {
+                    runtimeOnly fg.deobf(dependency)
+                }
+            }
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+    def metadata = [
+            modVersion: project.version, minecraft: target.minecraft, loaderRange: target.loaderRange,
+            fmlRange: target.fmlRange, resourcePackFormat: 6, dataPackFormat: 6,
+            skyblockBuilder: target.skyblockBuilder,
+            legacyFtbRelations: target.ftbTeams ? [ftbteams: target.ftbTeams, ftbchunks: target.ftbChunks].collect { id, minimum ->
+                """[[dependencies.skyblock_island_setup]]
+modId = "${id}"
+mandatory = false
+versionRange = "[${minimum},)"
+ordering = "AFTER"
+side = "BOTH"
+""".stripTrailing()
+            }.join('\n\n') : ''
+    ]
+    processResources {
+        inputs.properties(metadata)
+        filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand(metadata) }
+    }
+    tasks.named('jar') { finalizedBy 'reobfJar' }
+}
+
+tasks.register('releaseJars', Sync) {
+    into layout.buildDirectory.dir('release')
+    subprojects.each { target ->
+        dependsOn target.tasks.named('build')
+        from(target.tasks.named('jar').flatMap { it.archiveFile })
+    }
+}
+
+tasks.named('build') { dependsOn tasks.named('releaseJars') }

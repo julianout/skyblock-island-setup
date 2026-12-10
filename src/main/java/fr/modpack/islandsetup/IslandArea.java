@@ -9,8 +9,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 
 record IslandArea(ServerLevel level, ChunkPos center) {
-    static final int RADIUS = 4;
-    static final int CHUNKS = (RADIUS * 2 + 1) * (RADIUS * 2 + 1);
+    static final int RADIUS = IslandGeometry.RADIUS;
+    static final int CHUNKS = IslandGeometry.CHUNKS;
 
     static IslandArea forTeam(SkyblockSavedData islands, Team team) {
         var level = islands.getLevelFor(team);
@@ -35,7 +35,7 @@ record IslandArea(ServerLevel level, ChunkPos center) {
                 continue;
             }
             var other = new ChunkPos(neighbor.getIsland().getCenter());
-            if (Math.abs(other.x - center.x) <= RADIUS * 2 && Math.abs(other.z - center.z) <= RADIUS * 2) {
+            if (IslandGeometry.overlaps(center.x, center.z, other.x, other.z)) {
                 return false;
             }
         }

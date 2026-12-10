@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "${fmlRange}"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "skyblock_island_setup"
+version = "${modVersion}"
+displayName = "Skyblock Island Setup"
+description = "Adds biome and name selection to Skyblock Builder island creation."
+
+[[dependencies.skyblock_island_setup]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.skyblock_island_setup]]
+modId = "forge"
+mandatory = true
+versionRange = "${loaderRange}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.skyblock_island_setup]]
+modId = "skyblockbuilder"
+mandatory = true
+versionRange = "[${skyblockBuilder}]"
+ordering = "AFTER"
+side = "BOTH"
+
+${legacyFtbRelations}

@@ -1,0 +1,190 @@
+apply plugin: 'java-library'
+
+def target = new Properties()
+file('target.properties').withInputStream { target.load(it) }
+def legacy = target.loader == 'forge' || target.legacyNeoForge == 'true'
+apply plugin: legacy ? 'net.neoforged.moddev.legacyforge' : 'net.neoforged.moddev'
+
+def devWithFtb = providers.gradleProperty('withFtb').isPresent()
+def gameRoot = target.minecraft == '1.21.1' ? rootProject : project
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(target.java as int)
+
+sourceSets.main.java.srcDir rootProject.file('src/common/java')
+sourceSets.main.resources.srcDir rootProject.file('src/main/resources')
+if (target.minecraft == '1.21.1') {
+    sourceSets.main.java.srcDir rootProject.file('src/main/java')
+}
+if (target.sourceTarget || target.ftbApi) {
+    def sourceRoots = [file('src/main/java')]
+    if (target.ftbApi == 'early') {
+        sourceRoots.add(rootProject.file('src/early-ftb/java'))
+    }
+    if (target.ftbApi == 'unavailable') {
+        sourceRoots.add(rootProject.file('src/no-ftb/java'))
+    }
+    def inherited = target.sourceTarget
+    while (inherited) {
+        def parent = rootProject.file("versions/${inherited}")
+        def parentSource = new File(parent, 'src/main/java')
+        if (sourceRoots.contains(parentSource)) {
+            throw new GradleException("Circular source inheritance for ${project.name}")
+        }
+        sourceRoots.add(parentSource)
+        def parentTarget = new Properties()
+        new File(parent, 'target.properties').withInputStream { parentTarget.load(it) }
+        inherited = parentTarget.sourceTarget
+    }
+    sourceSets.main.java.srcDirs(sourceRoots)
+    sourceSets.main.java.exclude { entry ->
+        entry.file.isFile() && sourceRoots.find { new File(it, entry.path).isFile() }
+                ?.toPath()?.resolve(entry.path) != entry.file.toPath() &&
+                sourceRoots.any { entry.file.toPath().startsWith(it.toPath()) }
+    }
+}
+sourceSets.main.resources.exclude(legacy ? 'META-INF/neoforge.mods.toml' : 'META-INF/mods.toml')
+if (!legacy) {
+    sourceSets.main.resources.exclude('pack.mcmeta')
+}
+
+repositories {
+    maven {
+        url = 'https://cursemaven.com'
+        content {
+            includeModule 'curse.maven', 'skyblock-builder-446691'
+            includeModule 'curse.maven', 'sky-guis-557696'
+        }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeModule 'maven.modrinth', 'libx'
+            includeModule 'maven.modrinth', 'skyblock-builder'
+        }
+    }
+    maven {
+        url = 'https://maven.ftb.dev/releases/'
+        content { includeGroup 'dev.ftb.mods' }
+    }
+    maven {
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
+    }
+}
+
+if (legacy) {
+    legacyForge {
+        enable {
+            if (target.legacyNeoForge == 'true') {
+                neoForgeVersion = target.loaderVersion
+            } else {
+                forgeVersion = target.loaderVersion
+            }
+            disableRecompilation = true
+        }
+    }
+} else {
+    neoForge {
+        version = target.loaderVersion
+    }
+}
+
+def minecraftDev = extensions.getByName(legacy ? 'legacyForge' : 'neoForge')
+minecraftDev.runs {
+    if (target.minecraft == '1.18.1') {
+        configureEach { jvmArgument '--add-opens=java.base/java.lang.invoke=cpw.mods.securejarhandler' }
+    }
+    client {
+        client()
+        gameDirectory = gameRoot.file(devWithFtb ? 'run/ftb-client' : 'run/client')
+        jvmArgument '-Xmx3G'
+        programArgument '--username'
+        programArgument 'IslandDev'
+        def devWorld = providers.gradleProperty('devWorld').orNull
+        if (devWorld && !legacy) {
+            programArgument '--quickPlaySingleplayer'
+            programArgument devWorld
+        }
+    }
+    server {
+        server()
+        gameDirectory = gameRoot.file(devWithFtb ? 'run/ftb-server' : 'run/server')
+    }
+}
+minecraftDev.mods {
+    skyblock_island_setup { sourceSet sourceSets.main }
+}
+
+def compileMod = legacy ? 'modImplementation' : 'implementation'
+def compileOptionalMod = legacy ? 'modCompileOnly' : 'compileOnly'
+def runtimeMod = legacy ? 'modRuntimeOnly' : 'runtimeOnly'
+def ftbLoader = legacy ? 'forge' : 'neoforge'
+
+dependencies {
+    add(compileMod, target.skyblockBuilderFile
+            ? "curse.maven:skyblock-builder-446691:${target.skyblockBuilderFile}"
+            : "maven.modrinth:skyblock-builder:${target.skyblockBuilderModrinthFile}")
+    add(runtimeMod, "maven.modrinth:libx:${target.libxFile}")
+    if (target.skyGuisFile) {
+        add(runtimeMod, "curse.maven:sky-guis-557696:${target.skyGuisFile}")
+    }
+
+    def ftbMods = target.ftbTeams ? [
+            "dev.ftb.mods:ftb-teams-${ftbLoader}:${target.ftbTeams}",
+            "dev.ftb.mods:ftb-chunks-${ftbLoader}:${target.ftbChunks}",
+            "dev.ftb.mods:ftb-library-${ftbLoader}:${target.ftbLibrary}"
+    ] : []
+    def includeFtbDependencies = target.ftbTransitive == 'true'
+    ftbMods.each { add(compileOptionalMod, it) { transitive = includeFtbDependencies } }
+    if (target.architectury) {
+        add(compileOptionalMod, "dev.architectury:architectury-${ftbLoader}:${target.architectury}")
+    }
+    if (devWithFtb) {
+        ftbMods.each { add(runtimeMod, it) { transitive = includeFtbDependencies } }
+        if (target.architectury) {
+            add(runtimeMod, "dev.architectury:architectury-${ftbLoader}:${target.architectury}")
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    if (target.bytecode) {
+        options.release = target.bytecode as int
+    }
+}
+
+base.archivesName = "skyblock-island-setup-${target.minecraft}-${target.loader}"
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+def metadata = [
+        modVersion: project.version,
+        minecraft: target.minecraft,
+        loaderRange: target.loaderRange,
+        fmlRange: target.fmlRange ?: '[4,)',
+        resourcePackFormat: target.resourcePackFormat ?: 0,
+        dataPackFormat: target.dataPackFormat ?: target.resourcePackFormat ?: 0,
+        skyblockBuilder: target.skyblockBuilder,
+        ftbTeams: target.ftbTeams ?: '',
+        ftbChunks: target.ftbChunks ?: '',
+        legacyFtbRelations: target.ftbTeams ? ['ftbteams': target.ftbTeams, 'ftbchunks': target.ftbChunks].collect { id, minimum ->
+            """[[dependencies.skyblock_island_setup]]
+modId = "${id}"
+mandatory = false
+versionRange = "[${minimum},)"
+ordering = "AFTER"
+side = "BOTH"
+""".stripTrailing()
+        }.join('\n\n') : ''
+]
+
+processResources {
+    inputs.properties(metadata)
+    filesMatching(['META-INF/neoforge.mods.toml', 'META-INF/mods.toml', 'pack.mcmeta']) {
+        expand(metadata)
+    }
+}

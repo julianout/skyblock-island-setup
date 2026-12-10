@@ -15,10 +15,11 @@ final class IslandSetupClient {
     }
 
     static void finish(SetupPayloads.Result payload) {
-        if (Minecraft.getInstance().screen instanceof CreateIslandScreen screen) {
-            screen.finish(payload);
-        } else if (Minecraft.getInstance().screen instanceof AdminBiomeScreen screen) {
-            screen.finish(payload);
+        Object screen = Minecraft.getInstance().screen;
+        if (screen instanceof CreateIslandScreen) {
+            ((CreateIslandScreen) screen).finish(payload);
+        } else if (screen instanceof AdminBiomeScreen) {
+            ((AdminBiomeScreen) screen).finish(payload);
         }
     }
 }
