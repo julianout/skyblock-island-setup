@@ -1,0 +1,44 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "skyblock_island_setup"
+version = "${modVersion}"
+displayName = "Skyblock Island Setup"
+description = "Adds biome and name selection to Skyblock Builder island creation."
+
+[[dependencies.skyblock_island_setup]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.skyblock_island_setup]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.268,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.skyblock_island_setup]]
+modId = "skyblockbuilder"
+type = "required"
+versionRange = "[21.1.39]"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.skyblock_island_setup]]
+modId = "ftbteams"
+type = "optional"
+versionRange = "[2101.1.12,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.skyblock_island_setup]]
+modId = "ftbchunks"
+type = "optional"
+versionRange = "[2101.1.24,)"
+ordering = "AFTER"
+side = "BOTH"

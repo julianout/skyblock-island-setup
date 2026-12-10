@@ -1,0 +1,87 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+group = 'fr.modpack.islandsetup'
+version = '0.4.0'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven {
+        url = 'https://cursemaven.com'
+        content {
+            includeModule 'curse.maven', 'skyblock-builder-446691'
+            includeModule 'curse.maven', 'sky-guis-557696'
+        }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeModule 'maven.modrinth', 'libx' }
+    }
+    maven {
+        url = 'https://maven.ftb.dev/releases/'
+        content { includeGroup 'dev.ftb.mods' }
+    }
+    maven {
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
+    }
+}
+
+dependencies {
+    implementation 'curse.maven:skyblock-builder-446691:9908304'
+    runtimeOnly 'maven.modrinth:libx:ADxNEmse'
+    runtimeOnly 'curse.maven:sky-guis-557696:8799977'
+
+    def ftbMods = [
+            'dev.ftb.mods:ftb-teams-neoforge:2101.1.12',
+            'dev.ftb.mods:ftb-chunks-neoforge:2101.1.24',
+            'dev.ftb.mods:ftb-library-neoforge:2101.1.40'
+    ]
+    ftbMods.each { compileOnly(it) { transitive = false } }
+    if (providers.gradleProperty('withFtb').isPresent()) {
+        ftbMods.each { runtimeOnly(it) { transitive = false } }
+        runtimeOnly('dev.architectury:architectury-neoforge:13.0.12') { transitive = false }
+    }
+}
+
+neoForge {
+    version = '21.1.268'
+
+    runs {
+        client {
+            client()
+            gameDirectory = file(providers.gradleProperty('withFtb').isPresent() ? 'run/ftb-client' : 'run/client')
+            jvmArgument '-Xmx3G'
+            programArgument '--username'
+            programArgument 'IslandDev'
+            def devWorld = providers.gradleProperty('devWorld').orNull
+            if (devWorld) {
+                programArgument '--quickPlaySingleplayer'
+                programArgument devWorld
+            }
+        }
+    }
+
+    mods {
+        skyblock_island_setup { sourceSet sourceSets.main }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+processResources {
+    inputs.property('modVersion', version)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(modVersion: project.version)
+    }
+}
