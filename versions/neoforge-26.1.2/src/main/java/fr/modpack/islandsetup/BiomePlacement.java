@@ -36,7 +36,9 @@ final class BiomePlacement {
     private static final DeferredHolder<TicketType, TicketType> TICKET = TICKETS.register("biome_loading",
             () -> new TicketType(0L, TicketType.FLAG_LOADING | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
 
+    private static final int LOAD_TIMEOUT_TICKS = 20 * 60;
     private IslandArea loading;
+    private int waitingTicks;
 
     static void registerTickets(IEventBus modBus) {
         TICKETS.register(modBus);
@@ -97,6 +99,10 @@ final class BiomePlacement {
 
         List<ChunkAccess> chunks = loadedChunks(target);
         if (chunks == null) {
+            if (++waitingTicks >= LOAD_TIMEOUT_TICKS) {
+                IslandSetup.LOGGER.warn("Timed out loading starter chunks for island {}", job.getKey());
+                fail(server, team, pending, change);
+            }
             return;
         }
         // A second island could have been created while the starter chunks were loading.
@@ -161,6 +167,7 @@ final class BiomePlacement {
     }
 
     void releaseTicket() {
+        waitingTicks = 0;
         if (loading != null) {
             loading.level().getChunkSource().removeTicketWithRadius(TICKET.get(), loading.center(), RADIUS);
             loading = null;

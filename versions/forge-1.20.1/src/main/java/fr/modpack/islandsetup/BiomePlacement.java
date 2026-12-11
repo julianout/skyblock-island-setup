@@ -32,7 +32,9 @@ final class BiomePlacement {
     private static final TicketType<ChunkPos> TICKET = TicketType.create(IslandSetup.ID,
             Comparator.comparingLong(ChunkPos::toLong));
 
+    private static final int LOAD_TIMEOUT_TICKS = 20 * 60;
     private IslandArea loading;
+    private int waitingTicks;
 
     void enqueue(ServerPlayer player, Team team, ResourceLocation biome) {
         PendingBiomes pending = pending(player.serverLevel().getServer());
@@ -93,6 +95,10 @@ final class BiomePlacement {
 
         List<ChunkAccess> chunks = loadedChunks(target);
         if (chunks == null) {
+            if (++waitingTicks >= LOAD_TIMEOUT_TICKS) {
+                IslandSetup.LOGGER.warn("Timed out loading starter chunks for island {}", job.getKey());
+                fail(server, team, pending, change);
+            }
             return;
         }
         // A second island could have been created while the starter chunks were loading.
@@ -157,6 +163,7 @@ final class BiomePlacement {
     }
 
     void releaseTicket() {
+        waitingTicks = 0;
         if (loading != null) {
             loading.level().getChunkSource().removeRegionTicket(TICKET, loading.center(), RADIUS, loading.center());
             loading = null;

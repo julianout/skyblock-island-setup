@@ -14,7 +14,7 @@ Choose a starter biome and island name, auto-claim with FTB, and edit existing i
 | Additional categories | Utility & QoL, Server Utility |
 | License | All Rights Reserved |
 | Distribution | CurseForge (third-party API distribution disabled) |
-| File display name | Skyblock Island Setup 0.6.0 with the loader and game version |
+| File display name | Skyblock Island Setup 0.6.1 with the loader and game version |
 | Release type | Release for NeoForge 1.21.1 and Beta for the new ports |
 | Mod loaders | Forge and NeoForge |
 | Environment | Client and Server |
@@ -30,11 +30,11 @@ Choose a starter biome and island name, auto-claim with FTB, and edit existing i
 - Run `/skyblock create` to open the setup screen.
 - Pick a starter biome or select **Natural** to keep the generated biomes. The selected biome covers the full height of the **9 × 9 chunks** around the island’s starter chunk.
 - Enter a name, click the die for an editable suggestion, or leave the name blank for a random one.
-- On the builds with FTB integration, install [FTB Teams](https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge) and [FTB Chunks](https://www.curseforge.com/minecraft/mc-mods/ftb-chunks-forge) to create a matching FTB team and claim its 81 starter chunks. The option uses the server’s FTB permissions and claim quota.
+- On the builds with FTB integration, install [FTB Teams](https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge) and [FTB Chunks](https://www.curseforge.com/minecraft/mc-mods/ftb-chunks-forge) to create a matching FTB team and claim its 81 starter chunks. You need permission to create a team and at least 81 claims left. The server checks your remaining quota again before creating the island.
 
 ### Change an existing island’s biome
 
-Operators at level 2 or above can run `/skyblock admin biome`. Search by island or member name, choose a biome registered on the server, and apply it to the starter area. Connected players receive the update live, and operators can also edit islands whose members are offline.
+Operators at level 2 or above can run `/skyblock admin biome`. Search by island or member name, choose a biome registered on the server, and apply it to the starter area. Connected players receive the update live, and operators can also edit islands whose members are offline. If the chunks fail to load within 1,200 ticks (about a minute at 20 TPS), the server cancels that biome change and moves on to the next island. You can retry the change with the same command.
 
 ### Installation
 
@@ -65,13 +65,13 @@ Edit `skyblock_island_setup-server.toml` on the server or in your singleplayer w
 
 - `starterBiomes` sets the creation menu order. Use the registry ID of a vanilla, modded, or datapack biome available in the world.
 - `adminBiomes` restricts the admin editor when populated. An empty list offers every registered biome.
-- `biomeAppearance` sets item icons, names, and descriptions in both screens. Use `biome ID | item ID | name | description`. You can use items from installed mods, set a row for `natural`, leave fields blank to use their defaults, or use `@translation.key` for translated labels and descriptions.
+- `biomeAppearance` sets item icons, names, and descriptions in both screens. Use `biome ID | item ID | name | description`. You can use items from installed mods, set a row for `natural`, leave fields blank to use their defaults, or use `@translation.key` for translated labels and descriptions. Hover over a shortened description in the creation screen to see the full text.
 
 Build instructions and a complete configuration example are available in the [GitHub repository](https://github.com/julianout/skyblock-island-setup).
 
 ## Changelog
 
-- Customize the biome icons, names, and descriptions in the island setup and admin screens. Icons accept registry IDs from vanilla and installed mods.
-- Set separate creation and admin biome lists. Existing starter biome configuration still works.
-- Configure the Natural option and use resource-pack translations for custom text.
-- Available on all 12 supported Forge and NeoForge targets.
+- A stalled biome change now times out after 1,200 ticks so other islands can finish loading.
+- FTB auto-claim checks the remaining quota when you open the menu and again before island creation.
+- On Forge 1.16.4, 1.16.5 and 1.17.1, pending biome changes now follow the island when its team is renamed.
+- Long descriptions and error messages stay above the controls. Hover over shortened text to read it in full.

@@ -12,6 +12,11 @@ final class IslandIdentity {
     }
 
     static UUID id(Team team) {
+        // Skyblock Builder assigns unique island positions and keeps them across renames.
+        return new UUID(team.getCreatedAt(), team.getIsland().getCenter().asLong());
+    }
+
+    static UUID legacyId(Team team) {
         var position = team.getIsland().getCenter();
         String identity = team.getName().toLowerCase(Locale.ROOT) + ":" + position.asLong();
         return UUID.nameUUIDFromBytes(identity.getBytes(StandardCharsets.UTF_8));

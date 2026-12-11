@@ -117,7 +117,7 @@ final class CreateIslandScreen extends IslandMenuScreen {
         int labelX = formX + CHECKBOX_SIZE + 4;
         font.draw(graphics, claim.getMessage(), labelX, claimY + (CHECKBOX_SIZE - font.lineHeight) / 2,
                 claim.active ? PANEL_TEXT : 0xff6a6a6a);
-        if (claim.isMouseOver(mouseX, mouseY)) {
+        if (mouseX >= formX && mouseX < formX + formWidth && mouseY >= claimY && mouseY < claimY + CHECKBOX_SIZE) {
             queueTooltip(claimUnavailable.orElseGet(() -> IslandText.translatable(LANG + "claim_hint")));
         }
     }
@@ -133,22 +133,24 @@ final class CreateIslandScreen extends IslandMenuScreen {
         boolean hover = mouseX >= formX && mouseX < formX + formWidth && mouseY >= previewTop && mouseY < previewBottom;
         drawLabel(graphics, selected.label(), textX, previewTop + 5, formWidth - 33, PANEL_TEXT, hover);
         font.draw(graphics, IslandText.translatable(LANG + "area"), textX, previewTop + 16, PANEL_DETAILS);
-        if (error != null) {
-            int y = previewBottom + 6;
-            for (IReorderingProcessor line : font.split(error, formWidth)) {
-                if (y + font.lineHeight > claimY - 4) {
-                    break;
-                }
-                font.draw(graphics, line, formX, y, ERROR_COLOR);
-                y += font.lineHeight + 1;
-            }
-            return;
-        }
-        if (claimY - previewBottom >= 28) {
+        ITextComponent detail = error;
+        if (detail == null) {
             String key = selected.biome().map(Object::toString).orElse(BiomeSettings.NATURAL);
-            ITextComponent detail = biomeDescription(key,
+            detail = biomeDescription(key,
                     IslandText.translatable(LANG + (!selected.biome().isPresent() ? "natural_detail" : "biome_detail")));
-            drawWrapped(graphics, detail, formX, previewBottom + 7, formWidth, PANEL_DETAILS);
+        }
+        int color = error == null ? PANEL_DETAILS : ERROR_COLOR;
+        int top = previewBottom + 6;
+        int y = top;
+        for (IReorderingProcessor line : font.split(detail, formWidth)) {
+            if (y + font.lineHeight > claimY - 4) {
+                if (hover || (mouseX >= formX && mouseX < formX + formWidth && mouseY >= top && mouseY < claimY)) {
+                    queueTooltip(detail);
+                }
+                break;
+            }
+            font.draw(graphics, line, formX, y, color);
+            y += font.lineHeight + 1;
         }
     }
 

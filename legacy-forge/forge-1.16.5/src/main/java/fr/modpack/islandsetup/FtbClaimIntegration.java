@@ -46,8 +46,9 @@ final class FtbClaimIntegration {
             return IslandText.translatable(LANG + "claim_no_permission");
         }
         FTBChunksTeamData data = FTBChunksAPI.getManager().getData(team);
-        if (FTBChunksWorldConfig.getMaxClaimedChunks(data, player) < IslandArea.CHUNKS) {
-            return IslandText.translatable(LANG + "claim_quota", IslandArea.CHUNKS);
+        int remaining = Math.max(0, FTBChunksWorldConfig.getMaxClaimedChunks(data, player) - data.getClaimedChunks().size());
+        if (remaining < IslandArea.CHUNKS) {
+            return IslandText.translatable(LANG + "claim_remaining", remaining, IslandArea.CHUNKS);
         }
         return null;
     }

@@ -41,8 +41,10 @@ final class FtbIslandClaims {
         if (!FTBTUtils.canPlayerUseCommand(player, "ftbteams.party.create")) {
             return IslandText.translatable(LANG + "claim_no_permission");
         }
-        if (FTBChunksAPI.getManager().getData(team).getMaxClaimChunks() < IslandArea.CHUNKS) {
-            return IslandText.translatable(LANG + "claim_quota", IslandArea.CHUNKS);
+        var data = FTBChunksAPI.getManager().getData(team);
+        int remaining = Math.max(0, data.getMaxClaimChunks() - data.getClaimedChunks().size());
+        if (remaining < IslandArea.CHUNKS) {
+            return IslandText.translatable(LANG + "claim_remaining", remaining, IslandArea.CHUNKS);
         }
         return null;
     }

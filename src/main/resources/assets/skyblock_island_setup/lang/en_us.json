@@ -11,6 +11,7 @@
   "gui.skyblock_island_setup.claim_not_ready": "FTB Teams or FTB Chunks is still loading.",
   "gui.skyblock_island_setup.claim_existing_team": "You are already in an FTB party.",
   "gui.skyblock_island_setup.claim_no_permission": "You cannot create an FTB party here.",
+  "gui.skyblock_island_setup.claim_remaining": "Insufficient FTB quota. %s chunks available, %s required.",
   "gui.skyblock_island_setup.claim_quota": "Your FTB limit must cover %s more chunks.",
   "gui.skyblock_island_setup.claim_area_unavailable": "The starter area is unavailable.",
   "gui.skyblock_island_setup.claim_done": "%s chunks protected by the FTB team %s.",

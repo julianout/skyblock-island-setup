@@ -22,10 +22,10 @@ Sur 1.16.4, Forge 35 fonctionne avec Java 8u312. Pour 1.17.1, installe manuellem
 1. Tape `/skyblock create` pour ouvrir l’écran de création.
 2. Sélectionne un biome ou **Naturel** pour garder les biomes générés par Skyblock Builder.
 3. Renseigne un nom, utilise le dé pour obtenir une proposition modifiable ou laisse le champ vide pour en générer un.
-4. Sur les versions compatibles avec le claim, installe FTB Teams et FTB Chunks pour cocher **Claim FTB (81 chunks)**. L’addon crée une équipe FTB au nom exact de l’île et lui attribue la zone de départ selon les permissions et le quota FTB. Si tu fais déjà partie d’une équipe FTB, la case est désactivée.
+4. Sur les versions compatibles avec le claim, installe FTB Teams et FTB Chunks pour cocher **Claim FTB (81 chunks)**. L’addon crée une équipe FTB au nom exact de l’île et lui attribue la zone de départ selon les permissions et le quota FTB. La case est désactivée si tu fais déjà partie d’une équipe FTB ou s’il te reste moins de 81 claims. Le serveur vérifie à nouveau le quota à la validation, avant de créer l’île. Il demande 81 claims libres car l’emplacement exact est encore inconnu à ce stade.
 5. Clique sur **Créer l’île**.
 
-Le biome choisi s’applique sur toute la hauteur des 81 chunks autour du chunk d’origine de l’île. Un message confirme la fin de la préparation. Les parcelles trop rapprochées pour accueillir la zone conservent leur biome naturel. La commande directe `/skyblock create <nom>` reste disponible pour la création classique.
+Le biome choisi s’applique sur toute la hauteur des 81 chunks autour du chunk d’origine de l’île. Un message confirme la fin de la préparation. Si les chunks ne se chargent pas en 1 200 ticks (environ une minute à 20 TPS), le serveur annule le changement de biome et passe à la demande suivante. Un administrateur peut réessayer avec `/skyblock admin biome`. Les parcelles trop rapprochées pour accueillir la zone conservent leur biome naturel. La commande directe `/skyblock create <nom>` reste disponible pour la création classique.
 
 Le menu de création respecte les permissions de Skyblock Builder. Pour les anciennes éditions où `createOwnTeam` est désactivé par défaut, active cette option dans la configuration de Skyblock Builder si les joueurs doivent créer leurs îles.
 
@@ -45,7 +45,7 @@ biomeAppearance = [
 
 - `starterBiomes` fixe les biomes du menu de création dans l’ordre indiqué. Avec `[]`, seul **Naturel** est proposé.
 - `adminBiomes` limite les choix du menu admin si tu renseignes des biomes. La valeur `[]` propose tous les biomes enregistrés dans le monde.
-- `biomeAppearance` personnalise l’icône, le nom et la description dans les deux menus. Tu peux utiliser l’identifiant d’un objet vanilla ou moddé. Un champ vide conserve la valeur par défaut. Pour un texte traduit par ton pack de ressources, utilise `@ma_cle.de.traduction` comme nom ou description.
+- `biomeAppearance` personnalise l’icône, le nom et la description dans les deux menus. Tu peux utiliser l’identifiant d’un objet vanilla ou moddé. Un champ vide conserve la valeur par défaut. Pour un texte traduit par ton pack de ressources, utilise `@ma_cle.de.traduction` comme nom ou description. Dans le menu de création, survole une description tronquée pour lire la suite.
 
 Remplace les exemples `monmod:…` par les identifiants du pack. Les biomes absents du registre sont ignorés. Une icône introuvable utilise l’icône par défaut du biome. Les anciennes listes `starterBiomes` restent compatibles.
 

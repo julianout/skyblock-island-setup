@@ -34,7 +34,9 @@ final class BiomePlacement {
     private static final TicketType<ChunkPos> TICKET = TicketType.create(IslandSetup.ID,
             Comparator.comparingLong(ChunkPos::toLong));
 
+    private static final int LOAD_TIMEOUT_TICKS = 20 * 60;
     private IslandArea loading;
+    private int waitingTicks;
 
     void enqueue(ServerPlayerEntity player, Team team, ResourceLocation biome) {
         PendingBiomes pending = pending(player.getServer());
@@ -96,6 +98,10 @@ final class BiomePlacement {
 
         List<Chunk> chunks = loadedChunks(target);
         if (chunks == null) {
+            if (++waitingTicks >= LOAD_TIMEOUT_TICKS) {
+                IslandSetup.LOGGER.warn("Timed out loading starter chunks for island {}", job.getKey());
+                fail(server, team, pending, change);
+            }
             return;
         }
         // A second island could have been created while the starter chunks were loading.
@@ -162,6 +168,7 @@ final class BiomePlacement {
     }
 
     void releaseTicket() {
+        waitingTicks = 0;
         if (loading != null) {
             loading.level().getChunkSource().removeRegionTicket(TICKET, loading.center(), RADIUS, loading.center());
             loading = null;
@@ -187,7 +194,11 @@ final class BiomePlacement {
     }
 
     private static PendingBiomes pending(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(PendingBiomes::new, IslandSetup.ID);
+        PendingBiomes pending = server.overworld().getDataStorage().computeIfAbsent(PendingBiomes::new, IslandSetup.ID);
+        if (pending.needsMigration) {
+            pending.migrate(SkyblockSavedData.get(server.overworld()));
+        }
+        return pending;
     }
 
     private static final class Change {
@@ -210,6 +221,22 @@ final class BiomePlacement {
 
     private static final class PendingBiomes extends WorldSavedData {
         private final LinkedHashMap<UUID, Change> biomes = new LinkedHashMap<>();
+        private boolean needsMigration;
+
+        private void migrate(SkyblockSavedData islands) {
+            // Older saves used the team name as part of the key. Keep the queue order.
+            Map<UUID, UUID> replacements = new LinkedHashMap<>();
+            for (Team team : islands.getTeams()) {
+                if (!team.isSpawn() && team.getIsland() != null) {
+                    replacements.put(IslandIdentity.legacyId(team), IslandIdentity.id(team));
+                }
+            }
+            Map<UUID, Change> previous = new LinkedHashMap<>(biomes);
+            biomes.clear();
+            previous.forEach((id, change) -> biomes.put(replacements.getOrDefault(id, id), change));
+            needsMigration = false;
+            setDirty();
+        }
 
         private PendingBiomes() {
             super(IslandSetup.ID);
@@ -217,6 +244,7 @@ final class BiomePlacement {
 
         @Override
         public void load(CompoundNBT tag) {
+            needsMigration = !tag.getBoolean("stableIds");
             ListNBT jobs = tag.getList("pending", Constants.NBT.TAG_COMPOUND);
             for (int index = 0; index < jobs.size(); index++) {
                 CompoundNBT entry = jobs.getCompound(index);
@@ -240,6 +268,7 @@ final class BiomePlacement {
                 }
                 jobs.add(entry);
             }
+            tag.putBoolean("stableIds", !needsMigration);
             tag.put("pending", jobs);
             return tag;
         }

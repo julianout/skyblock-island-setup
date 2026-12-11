@@ -84,13 +84,6 @@ abstract class IslandMenuScreen extends Screen {
         nextTooltip = tooltip;
     }
 
-    protected void drawWrapped(PoseStack pose, Component text, int x, int y, int width, int color) {
-        for (var line : font.split(text, width)) {
-            font.draw(pose, line, x, y, color);
-            y += font.lineHeight;
-        }
-    }
-
     protected ItemStack biomeIcon(ResourceLocation id) {
         Item fallback = id.getNamespace().equals("minecraft") ? BIOME_ICONS.getOrDefault(id.getPath(), Items.MAP) : Items.MAP;
         return biomeIcon(id.toString(), fallback);

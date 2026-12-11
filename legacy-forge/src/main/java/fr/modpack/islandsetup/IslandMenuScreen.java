@@ -7,7 +7,6 @@ import net.minecraft.client.gui.widget.list.ExtendedList;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.util.IReorderingProcessor;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.ITextComponent;
 
@@ -87,13 +86,6 @@ abstract class IslandMenuScreen extends Screen {
 
     protected void queueTooltip(ITextComponent tooltip) {
         nextTooltip = tooltip;
-    }
-
-    protected void drawWrapped(MatrixStack pose, ITextComponent text, int x, int y, int width, int color) {
-        for (IReorderingProcessor line : font.split(text, width)) {
-            font.draw(pose, line, x, y, color);
-            y += font.lineHeight;
-        }
     }
 
     protected ItemStack biomeIcon(ResourceLocation id) {

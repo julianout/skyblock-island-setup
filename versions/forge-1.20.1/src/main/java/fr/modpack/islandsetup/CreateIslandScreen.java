@@ -129,22 +129,24 @@ final class CreateIslandScreen extends IslandMenuScreen {
         boolean hover = mouseX >= formX && mouseX < formX + formWidth && mouseY >= previewTop && mouseY < previewBottom;
         drawLabel(graphics, selected.label(), textX, previewTop + 5, formWidth - 33, PANEL_TEXT, hover);
         graphics.drawString(font, Component.translatable(LANG + "area"), textX, previewTop + 16, PANEL_DETAILS, false);
-        if (error != null) {
-            int y = previewBottom + 6;
-            for (var line : font.split(error, formWidth)) {
-                if (y + font.lineHeight > claimY - 4) {
-                    break;
-                }
-                graphics.drawString(font, line, formX, y, ERROR_COLOR, false);
-                y += font.lineHeight + 1;
-            }
-            return;
-        }
-        if (claimY - previewBottom >= 28) {
+        Component detail = error;
+        if (detail == null) {
             String key = selected.biome().map(Object::toString).orElse(BiomeSettings.NATURAL);
-            var detail = biomeDescription(key,
+            detail = biomeDescription(key,
                     Component.translatable(LANG + (selected.biome().isEmpty() ? "natural_detail" : "biome_detail")));
-            graphics.drawWordWrap(font, detail, formX, previewBottom + 7, formWidth, PANEL_DETAILS);
+        }
+        int color = error == null ? PANEL_DETAILS : ERROR_COLOR;
+        int top = previewBottom + 6;
+        int y = top;
+        for (var line : font.split(detail, formWidth)) {
+            if (y + font.lineHeight > claimY - 4) {
+                if (hover || (mouseX >= formX && mouseX < formX + formWidth && mouseY >= top && mouseY < claimY)) {
+                    setTooltipForNextRenderPass(detail);
+                }
+                break;
+            }
+            graphics.drawString(font, line, formX, y, color, false);
+            y += font.lineHeight + 1;
         }
     }
 

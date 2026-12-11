@@ -11,6 +11,7 @@
   "gui.skyblock_island_setup.claim_not_ready": "FTB Teams ou FTB Chunks est en cours de chargement.",
   "gui.skyblock_island_setup.claim_existing_team": "Tu es déjà dans une équipe FTB.",
   "gui.skyblock_island_setup.claim_no_permission": "Tu ne peux pas créer d’équipe FTB ici.",
+  "gui.skyblock_island_setup.claim_remaining": "Quota FTB insuffisant. %s chunks libres sur les %s nécessaires.",
   "gui.skyblock_island_setup.claim_quota": "Ton quota FTB doit couvrir %s chunks supplémentaires.",
   "gui.skyblock_island_setup.claim_area_unavailable": "La zone de départ est indisponible.",
   "gui.skyblock_island_setup.claim_done": "%s chunks protégés par l’équipe FTB %s.",
