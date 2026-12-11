@@ -15,7 +15,7 @@ Choose a starter biome and island name, auto-claim with FTB, and edit existing i
 | License | All Rights Reserved |
 | Distribution | CurseForge (third-party API distribution disabled) |
 | File display name | Skyblock Island Setup 0.6.1 with the loader and game version |
-| Release type | Release for NeoForge 1.21.1 and Beta for the new ports |
+| Release type | Release for all 12 Forge and NeoForge builds |
 | Mod loaders | Forge and NeoForge |
 | Environment | Client and Server |
 | Required dependencies | Skyblock Builder, LibX |
